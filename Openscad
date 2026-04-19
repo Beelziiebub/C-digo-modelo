@@ -1,0 +1,65 @@
+// Vaso orgânico proporcional (25 cm)
+// Unidade em mm
+
+// escala baseada na altura original (350 → 250)
+escala = 250 / 350;
+
+altura = 350 * escala;
+raio_max = 210 * escala;
+raio_base = 140 * escala;
+raio_gargalo = 35 * escala;
+espessura = 3;
+
+// Perfil externo (suave)
+module perfil_externo() {
+    polygon(points=[
+        [0,0],
+        [raio_base,0],
+
+        [raio_max*0.8, altura*0.25],
+        [raio_max, altura*0.45],
+        [raio_max*0.95, altura*0.6],
+        [raio_max*0.7, altura*0.75],
+        [raio_max*0.4, altura*0.9],
+
+        [raio_gargalo, altura],
+        [0, altura]
+    ]);
+}
+
+// Perfil interno (sem offset bugado)
+module perfil_interno() {
+    polygon(points=[
+        [0,espessura],
+        [raio_base-espessura,espessura],
+
+        [raio_max*0.8-espessura, altura*0.25],
+        [raio_max-espessura, altura*0.45],
+        [raio_max*0.95-espessura, altura*0.6],
+        [raio_max*0.7-espessura, altura*0.75],
+        [raio_max*0.4-espessura, altura*0.9],
+
+        [raio_gargalo-espessura, altura-espessura],
+        [0, altura-espessura]
+    ]);
+}
+
+// Corpo do vaso
+difference() {
+
+    // externo
+    rotate_extrude($fn=300)
+        perfil_externo();
+
+    // interno (oco)
+    rotate_extrude($fn=300)
+        perfil_interno();
+
+    // abertura inferior
+    translate([0,0,-15])
+        cylinder(h=30, r=raio_base, $fn=200);
+
+    // abertura superior
+    translate([0,0,altura-15])
+        cylinder(h=30, r=raio_gargalo, $fn=200);
+}
